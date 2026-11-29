@@ -119,3 +119,35 @@ export PRINT_HELP_PYSCRIPT
 
 help:
 	@python -c "${PRINT_HELP_PYSCRIPT}" < $(MAKEFILE_LIST)
+
+#################################################################################
+# SERVING (HW4)                                                                 #
+#################################################################################
+
+MODEL_S3_PATH ?= models/cifar10-simple-cnn/best-bs64-lr0.001-seed42
+MODEL_NAME ?= cifar_cnn
+
+## Download model, export to ONNX and build model repository
+.PHONY: export
+export:
+	uv run python -m sys_des_project.serving.export_onnx --s3-path $(MODEL_S3_PATH) --model-name $(MODEL_NAME)
+
+## Build and start Triton + wrapper (+ S3, если нужно)
+.PHONY: serve-up
+serve-up:
+	docker compose --profile serving up -d --build
+
+## Stop Triton + wrapper и остальную инфраструктуру
+.PHONY: serve-down
+serve-down:
+	docker compose --profile serving down
+
+## Run metric verification (block 3)
+.PHONY: verify
+verify:
+	uv run python -m sys_des_project.serving.verify
+
+## Run load test (block 4)
+.PHONY: load-test
+load-test:
+	uv run python -m sys_des_project.serving.load_test

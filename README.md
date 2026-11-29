@@ -240,5 +240,18 @@ make train-local CONFIG=configs/simple_cnn.yaml  # без Docker, для отл�
 Каждый запуск серии выполняется в **отдельном контейнере** (`docker compose run --rm`):
 контейнер создаётся под прогон и удаляется после него, поэтому запуски не делят состояние.
 
+## Serving
+
+Развёрнута лучшая модель из ДЗ-3: эксперимент `cifar10-simple-cnn`, запуск
+`best-bs64-lr0.001-seed42`. В Triton модель называется `cifar_cnn`, версия `1`
+(ONNX, динамический батч до 64, 2 CPU-инстанса, dynamic batching 500 мкс). Данные —
+`processed/cifar10/v1`.
+
+### Поднять сервис
+
+```bash
+make export      # скачать чекпоинт из S3, экспорт в ONNX, собрать model_repository
+make serve-up    # Triton (CPU, порты 8000/8001/8002) + FastAPI-обёртка на :8080
+
 --------
 

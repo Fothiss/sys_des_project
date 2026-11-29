@@ -193,3 +193,12 @@ cython_debug/
 # Локальные чекпоинты и артефакты прогонов
 /runs/
 /models/
+
+# Triton: model.onnx генерится скриптом export, config.pbtxt коммитится
+/model_repository/*/1/
+# Сырые замеры нагрузочного теста
+reports/load_test_raw.csv
+
+# Локальные артефакты MLflow (реальные запуски в Postgres + S3)
+mlruns/
+mlflow.db
