@@ -122,6 +122,56 @@ services:
       - train_data:/app/data
       - ./runs:/app/runs
       - ./configs:/app/configs:ro
+  
+  triton:
+    image: nvcr.io/nvidia/tritonserver:26.09-py3
+    container_name: triton
+    command: tritonserver --model-repository=/models
+    profiles: ["serving"]          # не стартует при infra-up; стартует при serve-up
+    ports:
+      - "8000:8000"   # HTTP
+      - "8001:8001"   # gRPC
+      - "8002:8002"   # Prometheus-метрики
+    volumes:
+      - ./model_repository:/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v2/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  serve:
+    build:
+      context: .
+      dockerfile: Dockerfile.serve
+    image: sys_des_project-serve:latest
+    container_name: serve
+    profiles: ["serving"]
+    depends_on:
+      triton:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      TRITON_URL: triton:8001
+      MODEL_NAME: cifar_cnn
+      MODEL_VERSION: "1"
+      STATS_PATH: processed/cifar10/v1/stats.json
+      S3_ENDPOINT: http://rustfs:9000
+      S3_BUCKET: ${S3_BUCKET}
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
 
 volumes:
   rustfs_data:
