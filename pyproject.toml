@@ -19,6 +19,7 @@ requires-python = "~=3.10.0"
 dependencies = [
     "boto3>=1.43.127",
     "fastapi>=0.162.5",
+    "gradio>=6,<7",
     "httpx>=0.28.1",
     "loguru",
     "matplotlib",

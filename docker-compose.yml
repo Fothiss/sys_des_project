@@ -172,6 +172,30 @@ services:
       retries: 12
       start_period: 20s
     restart: unless-stopped
+    
+  demo:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+    image: sys_des_project-demo:latest
+    container_name: demo
+    profiles: ["demo"]
+    depends_on:
+      serve:
+        condition: service_healthy
+    ports:
+      - "7860:7860"
+    environment:
+      WRAPPER_URL: http://serve:8080
+      GRADIO_SERVER_NAME: 0.0.0.0
+      GRADIO_SERVER_PORT: "7860"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
 
 volumes:
   rustfs_data:

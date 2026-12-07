@@ -59,6 +59,7 @@ def predict(file: Annotated[UploadFile, File()]) -> dict[str, Any]:
     return {
         "class_id": class_id,
         "class_name": CIFAR_CLASSES[class_id],
+        "classes": CIFAR_CLASSES,
         "probabilities": probabilities,
         "model_name": MODEL_NAME,
         "model_version": MODEL_VERSION,

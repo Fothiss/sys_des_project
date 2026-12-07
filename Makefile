@@ -151,3 +151,17 @@ verify:
 .PHONY: load-test
 load-test:
 	uv run python -m sys_des_project.serving.load_test
+
+#################################################################################
+# DEMO (HW5)                                                                    #
+#################################################################################
+
+## Build and start Triton + wrapper + Gradio demo
+.PHONY: demo-up
+demo-up:
+	docker compose --profile serving --profile demo up -d --build
+
+## Stop demo and the whole serving stack
+.PHONY: demo-down
+demo-down:
+	docker compose --profile serving --profile demo down
