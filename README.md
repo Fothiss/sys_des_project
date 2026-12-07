@@ -252,6 +252,39 @@ make train-local CONFIG=configs/simple_cnn.yaml  # без Docker, для отл�
 ```bash
 make export      # скачать чекпоинт из S3, экспорт в ONNX, собрать model_repository
 make serve-up    # Triton (CPU, порты 8000/8001/8002) + FastAPI-обёртка на :8080
+```
 
---------
+## Демо
+
+Короткая Gradio-демка: перетащите картинку (или выберите файл, или кликните пример) —
+увидите топ-5 классов с confidence и версию модели. Демка работает **только через
+обёртку** `POST /predict` из ДЗ №4 и напрямую в Triton не обращается.
+
+### Запуск
+
+```bash
+make export      # один раз: скачать чекпоинт, экспорт в ONNX, собрать model_repository
+make demo-up     # Triton + обёртка + Gradio-демка
+```
+
+Откройте **http://localhost:7860**. Остановить всё: `make demo-down`.
+
+Внутри compose демка ходит в обёртку по имени сервиса (`WRAPPER_URL=http://serve:8080`),
+снаружи обёртка доступна на `http://localhost:8080`.
+
+### Что проверяли руками
+
+- загрузка перетаскиванием и через диалог (PNG/JPEG);
+- клик по примеру из test;
+- `docker compose stop serve` → интерфейс показывает понятную ошибку, а не бесконечную
+  загрузку (на запрос стоит таймаут 10 с).
+
+### Скриншоты
+
+![Результат в демке](reports/screenshots/airplane.png)
+
+- `reports/screenshots/airplane.png` — картинка, загруженная через диалог/перетаскиванием: топ-5 с confidence;
+- `reports/screenshots/cat.png` и `reports/screenshots/frog.png` — ещё две картинки разных классов;
+- `reports/screenshots/not_cifar_1.png`, `reports/screenshots/not_cifar_2.png` — фото не из CIFAR (настоящая лягушка): модель дала top-1 `bird` (68%), а `frog` — только 19%. Модель видит картинку 32×32, поэтому при уменьшении фотографии лягушки до 32×32 она превращается в размытое пятно, которое сеть, обученная только на 10 классах CIFAR-10, читает как «bird»;
+- `reports/screenshots/demo_error.png` — сообщение об ошибке при остановленной обёртке.
 
